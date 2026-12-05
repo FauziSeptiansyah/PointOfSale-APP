@@ -17,12 +17,14 @@ import {
   Smartphone,
   ShieldCheck,
   LogOut,
-  ChevronRight,
   Activity,
   CheckCircle2,
 } from "lucide-react-native";
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useAppDispatch, useAppSelector } from "@/src/lib/redux";
+import { logoutThunk } from "@/src/core/store/slices/auth.slice";
+import { LOGIN_ROUTE } from "@/src/core/config/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DESIGN TOKENS
@@ -91,17 +93,16 @@ const cardShadowLg = {
 
 export default function AdminProfile() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
 
   const [loading, setLoading] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-
-      router.replace("/(auth)/login");
-    }, 1500);
+    await dispatch(logoutThunk());
+    setLoading(false);
+    router.replace(LOGIN_ROUTE);
   };
 
   return (
@@ -307,7 +308,7 @@ export default function AdminProfile() {
                         marginBottom: 4,
                       }}
                     >
-                      Super Administrator
+                      {user?.name ?? "Super Admin"}
                     </Text>
 
                     <Text
@@ -319,7 +320,7 @@ export default function AdminProfile() {
                         color: C.textSecondary,
                       }}
                     >
-                      admin.pro@enterprise.com
+                      {user?.email ?? "admin@possystem.app"}
                     </Text>
 
                     {/* Session Badge */}
@@ -494,43 +495,6 @@ export default function AdminProfile() {
                     </Text>
                   </View>
 
-                  {/* Button */}
-
-                  <Pressable
-                    style={({ pressed }) => [
-                      {
-                        flexDirection: "row",
-                        alignItems: "center",
-
-                        gap: 4,
-
-                        backgroundColor: C.blueSoft,
-
-                        borderRadius: 99,
-
-                        paddingHorizontal: 14,
-                        paddingVertical: 8,
-
-                        borderWidth: 1,
-                        borderColor: C.blueBorder,
-
-                        opacity: pressed || loading ? 0.75 : 1,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "700",
-
-                        color: C.blue,
-                      }}
-                    >
-                      Ubah Profil
-                    </Text>
-
-                    <ChevronRight size={13} color={C.blue} strokeWidth={2.5} />
-                  </Pressable>
                 </View>
               </View>
             </View>
@@ -743,8 +707,8 @@ const ProfileItem = ({
   border,
   isLastRow,
 }: any) => (
-  <Pressable
-    style={({ pressed }) => ({
+  <View
+    style={{
       flexDirection: "row",
       alignItems: "center",
 
@@ -753,9 +717,7 @@ const ProfileItem = ({
 
       borderBottomWidth: isLastRow ? 0 : 1,
       borderBottomColor: C.border,
-
-      backgroundColor: pressed ? C.cardInner : "transparent",
-    })}
+    }}
   >
     {/* LEFT ICON */}
 
@@ -823,27 +785,5 @@ const ProfileItem = ({
       </Text>
     </View>
 
-    {/* RIGHT ACTION */}
-
-    <View
-      style={{
-        width: 34,
-        height: 34,
-
-        borderRadius: 11,
-
-        backgroundColor: C.cardInner,
-
-        borderWidth: 1,
-        borderColor: C.border,
-
-        alignItems: "center",
-        justifyContent: "center",
-
-        flexShrink: 0,
-      }}
-    >
-      <ChevronRight size={16} color={C.textMuted} strokeWidth={2.6} />
-    </View>
-  </Pressable>
+  </View>
 );

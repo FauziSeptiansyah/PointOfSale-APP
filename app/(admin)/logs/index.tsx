@@ -4,7 +4,6 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
   StatusBar,
 } from "react-native";
 
@@ -15,7 +14,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Info,
-  ChevronRight,
   Clock3,
   Globe,
   Smartphone,
@@ -483,39 +481,6 @@ export default function SystemLogs() {
                   />
                 ))}
               </View>
-
-              {/* Footer */}
-
-              <Pressable
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-
-                  gap: 4,
-
-                  paddingVertical: 16,
-
-                  borderTopWidth: 1,
-                  borderTopColor: C.border,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: "700",
-                    color: C.blue,
-                  }}
-                >
-                  Lihat Semua Aktivitas
-                </Text>
-
-                <ChevronRight
-                  size={13}
-                  color={C.blue}
-                  strokeWidth={2.5}
-                />
-              </Pressable>
             </View>
           </View>
         </ScrollView>
@@ -539,8 +504,8 @@ const LogItem = ({
   const LevelIcon = cfg.icon;
 
   return (
-    <Pressable
-      style={({ pressed }) => ({
+    <View
+      style={{
         flexDirection: "row",
         alignItems: "flex-start",
 
@@ -548,9 +513,7 @@ const LogItem = ({
 
         borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: C.border,
-
-        opacity: pressed ? 0.96 : 1,
-      })}
+      }}
     >
 
       {/* Left */}
@@ -757,32 +720,6 @@ const LogItem = ({
         </View>
       </View>
 
-      {/* Right */}
-
-      <View
-        style={{
-          width: 30,
-          height: 30,
-
-          borderRadius: 10,
-
-          backgroundColor: C.cardInner,
-
-          borderWidth: 1,
-          borderColor: C.border,
-
-          alignItems: "center",
-          justifyContent: "center",
-
-          marginTop: 2,
-        }}
-      >
-        <ChevronRight
-          size={14}
-          color={C.textMuted}
-          strokeWidth={2.5}
-        />
-      </View>
-    </Pressable>
+    </View>
   );
 };

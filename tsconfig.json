@@ -14,5 +14,6 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
     "nativewind-env.d.ts"
-, "app/(admin)/dashboard", "app/(cashier)/dashboard", "app/(cashier)/profile", "app/(owner)/dashboard"  ]
+  ],
+  "exclude": ["node_modules"]
 }

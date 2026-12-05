@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, StatusBar } from "react-native";
+import { useRouter } from "expo-router";
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useAppDispatch } from "@/src/lib/redux";
+import { setTableId } from "@/src/core/store/slices/cart.slice";
 
 // ── Design tokens (sama persis dengan POSScreen) ──────────────────────────────
 const C = {
@@ -116,13 +119,25 @@ const AreaSection = ({ title, tables, onSelect }: { title: string; tables: (type
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
 export default function TableManagement() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const [tables, setTables] = useState(TABLES);
 
   const countByStatus = (s: TableStatus) => tables.filter((t) => t.status === s).length;
 
   const handleSelect = (table: (typeof TABLES)[0]) => {
-    // TODO: buka bottom sheet pilihan aksi (isi pesanan, tandai kosong, dll)
-    console.log("Selected table:", table.id);
+    if (table.status === "occupied") {
+      // Meja sudah terisi — lihat pesanan yang sedang berjalan
+      router.push("/(cashier)/orders");
+      return;
+    }
+
+    // Meja kosong/reservasi — mulai pesanan baru untuk meja ini
+    setTables((prev) =>
+      prev.map((t) => (t.id === table.id ? { ...t, status: "occupied" } : t))
+    );
+    dispatch(setTableId(`Meja ${table.id}`));
+    router.push("/(cashier)/pos");
   };
 
   return (

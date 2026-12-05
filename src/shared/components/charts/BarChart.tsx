@@ -19,7 +19,7 @@ export const BarChart = ({ data, title }: { data: any[], title: string }) => {
         xAxisThickness={0}
         hideRules
         yAxisTextStyle={{ color: '#9ca3af', fontSize: 10 }}
-        labelTextStyle={{ color: '#6b7280', fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: '#6b7280', fontSize: 10 }}
       />
     </View>
   );

@@ -13,13 +13,15 @@ import {
   History,
   ShieldCheck,
   LogOut,
-  ChevronRight,
   Activity,
   Smartphone,
   HelpCircle
 } from "lucide-react-native";
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useAppDispatch, useAppSelector } from "@/src/lib/redux";
+import { logoutThunk } from "@/src/core/store/slices/auth.slice";
+import { LOGIN_ROUTE } from "@/src/core/config/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DESIGN TOKENS
@@ -85,14 +87,15 @@ const cardShadowLg = {
 // ─────────────────────────────────────────────────────────────────────────────
 export default function CashierProfile() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
   const [loading, setLoading] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      router.replace("/(auth)/login");
-    }, 1500);
+    await dispatch(logoutThunk());
+    setLoading(false);
+    router.replace(LOGIN_ROUTE);
   };
 
   return (
@@ -237,7 +240,7 @@ export default function CashierProfile() {
                         marginBottom: 4,
                       }}
                     >
-                      Budi Setiawan
+                      {user?.name ?? "Budi Setiawan"}
                     </Text>
 
                     <Text
@@ -248,7 +251,7 @@ export default function CashierProfile() {
                         color: C.textSecondary,
                       }}
                     >
-                      budi.setiawan@store.com
+                      {user?.email ?? "cashier@possystem.app"}
                     </Text>
 
                     {/* Active Status Badge */}
@@ -544,16 +547,15 @@ const ProfileItem = ({
   border,
   isLastRow,
 }: any) => (
-  <Pressable
-    style={({ pressed }) => ({
+  <View
+    style={{
       flexDirection: "row",
       alignItems: "center",
       paddingHorizontal: 18,
       paddingVertical: 18,
       borderBottomWidth: isLastRow ? 0 : 1,
       borderBottomColor: C.border,
-      backgroundColor: pressed ? C.cardInner : "transparent",
-    })}
+    }}
   >
     {/* LEFT ICON CONTAINER */}
     <View
@@ -606,22 +608,5 @@ const ProfileItem = ({
         {desc}
       </Text>
     </View>
-
-    {/* RIGHT ARROW ACTION */}
-    <View
-      style={{
-        width: 34,
-        height: 34,
-        borderRadius: 11,
-        backgroundColor: C.cardInner,
-        borderWidth: 1,
-        borderColor: C.border,
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      }}
-    >
-      <ChevronRight size={16} color={C.textMuted} strokeWidth={2.6} />
-    </View>
-  </Pressable>
+  </View>
 );

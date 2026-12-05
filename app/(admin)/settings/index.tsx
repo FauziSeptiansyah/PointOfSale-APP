@@ -4,7 +4,6 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
   Switch,
   StatusBar,
 } from "react-native";
@@ -16,11 +15,6 @@ import {
   Cpu,
   CreditCard,
   BellRing,
-  ChevronRight,
-  AlertTriangle,
-  RotateCcw,
-  CheckCircle2,
-  MoreHorizontal,
 } from "lucide-react-native";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -64,14 +58,6 @@ const C = {
 // ─────────────────────────────────────────────────────────────────────────────
 // SHADOWS
 // ─────────────────────────────────────────────────────────────────────────────
-
-const cardShadow = {
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.07,
-  shadowRadius: 14,
-  elevation: 4,
-};
 
 const cardShadowLg = {
   shadowColor: "#000",
@@ -146,7 +132,7 @@ export default function AdminSettings() {
                 letterSpacing: -0.1,
               }}
             >
-              Konfigurasi dan kontrol sistem utama.
+              Status sistem &amp; preferensi perangkat ini. Konfigurasi sistem penuh ada di Admin Web Portal.
             </Text>
           </View>
 
@@ -154,25 +140,23 @@ export default function AdminSettings() {
           <View style={{ paddingHorizontal: 20, gap: 12 }}>
             <SettingCard
               icon={Globe}
-              title="Maintenance Mode"
-              desc="Nonaktifkan akses publik sementara"
+              title="Status Maintenance Mode"
+              desc="Dikonfigurasi dari Admin Web Portal"
               accent={C.amber}
               soft={C.amberSoft}
               border={C.amberBorder}
-              badge="Maintenance"
-              switchable
+              badge="Normal"
             />
 
             <SettingCard
               icon={Cpu}
-              title="Auto Sync Database"
+              title="Sinkronisasi Database"
               desc="Sinkronisasi otomatis setiap 5 menit"
               accent={C.blue}
               soft={C.blueSoft}
               border={C.blueBorder}
               badge="Realtime"
-              switchable
-              defaultValue
+              statusOverride="Aktif"
             />
 
             <SettingCard
@@ -183,366 +167,20 @@ export default function AdminSettings() {
               soft={C.violetSoft}
               border={C.violetBorder}
               badge="Connected"
+              statusOverride="Aktif"
             />
 
             <SettingCard
               icon={BellRing}
-              title="Push Notifications"
-              desc="Distribusi notifikasi seluruh cabang"
+              title="Notifikasi di Perangkat Ini"
+              desc="Terima push notification pada HP ini"
               accent={C.green}
               soft={C.greenSoft}
               border={C.greenBorder}
-              badge="Enabled"
+              badge="Device"
               switchable
               defaultValue
             />
-          </View>
-
-          {/* ── DANGER ZONE ─────────────────────────────────── */}
-          <View
-            style={{
-              paddingHorizontal: 20,
-              marginTop: 28,
-            }}
-          >
-            <Pressable
-              style={({ pressed }) => [
-                {
-                  backgroundColor: C.cardBg,
-                  borderRadius: 22,
-                  borderWidth: 1,
-                  borderColor: C.redBorder,
-                  overflow: "hidden",
-                  opacity: pressed ? 0.96 : 1,
-                },
-                cardShadowLg,
-              ]}
-            >
-              {/* Top strip */}
-              <View
-                style={{
-                  height: 3,
-                  backgroundColor: C.red,
-                  opacity: 0.5,
-                }}
-              />
-
-              <View style={{ padding: 18 }}>
-                {/* ── ROW 1 ───────────────────────────── */}
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
-                  {/* Avatar */}
-                  <View
-                    style={{
-                      width: 50,
-                      height: 50,
-                      borderRadius: 16,
-                      backgroundColor: C.redSoft,
-                      borderWidth: 1,
-                      borderColor: C.redBorder,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <AlertTriangle
-                      size={20}
-                      color={C.red}
-                      strokeWidth={2.1}
-                    />
-                  </View>
-
-                  {/* Content */}
-                  <View style={{ marginLeft: 13, flex: 1 }}>
-                    <Text
-                      style={{
-                        fontSize: 15,
-                        fontWeight: "700",
-                        color: C.textPrimary,
-                        letterSpacing: -0.2,
-                        marginBottom: 4,
-                      }}
-                    >
-                      Danger Zone
-                    </Text>
-
-                    <Text
-                      style={{
-                        fontSize: 11,
-                        fontWeight: "500",
-                        color: C.textMuted,
-                        letterSpacing: 0.1,
-                      }}
-                    >
-                      Konfigurasi dan tindakan sensitif sistem
-                    </Text>
-                  </View>
-
-                  {/* More */}
-                  <Pressable
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 11,
-                      backgroundColor: C.cardInner,
-                      borderWidth: 1,
-                      borderColor: C.border,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <MoreHorizontal
-                      size={15}
-                      color={C.textSecondary}
-                      strokeWidth={2}
-                    />
-                  </Pressable>
-                </View>
-
-                {/* ── BADGES ─────────────────────────── */}
-                <View
-                  style={{
-                    marginTop: 14,
-                    flexDirection: "row",
-                    gap: 8,
-                  }}
-                >
-                  {/* Critical */}
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 5,
-                      backgroundColor: C.redSoft,
-                      borderRadius: 99,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderWidth: 1,
-                      borderColor: C.redBorder,
-                    }}
-                  >
-                    <AlertTriangle
-                      size={11}
-                      color={C.red}
-                      strokeWidth={2.2}
-                    />
-
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        fontWeight: "700",
-                        color: C.red,
-                        letterSpacing: 0.5,
-                      }}
-                    >
-                      Critical
-                    </Text>
-                  </View>
-
-                  {/* Backup */}
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 5,
-                      backgroundColor: C.amberSoft,
-                      borderRadius: 99,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderWidth: 1,
-                      borderColor: C.amberBorder,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 5,
-                        height: 5,
-                        borderRadius: 99,
-                        backgroundColor: C.amber,
-                      }}
-                    />
-
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        fontWeight: "700",
-                        color: C.amber,
-                        letterSpacing: 0.5,
-                      }}
-                    >
-                      Backup Required
-                    </Text>
-                  </View>
-                </View>
-
-                {/* ── WARNING ROW ────────────────────── */}
-                <View
-                  style={{
-                    marginTop: 12,
-                    flexDirection: "row",
-                    gap: 10,
-                  }}
-                >
-                  {/* Warning */}
-                  <View
-                    style={{
-                      flex: 1,
-                      backgroundColor: C.cardInner,
-                      borderRadius: 13,
-                      paddingVertical: 10,
-                      paddingHorizontal: 12,
-                      borderWidth: 1,
-                      borderColor: C.border,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 7,
-                    }}
-                  >
-                    <AlertTriangle
-                      size={12}
-                      color={C.red}
-                      strokeWidth={2}
-                    />
-
-                    <View>
-                      <Text
-                        style={{
-                          fontSize: 9,
-                          fontWeight: "700",
-                          color: C.textLabel,
-                          letterSpacing: 1.2,
-                          textTransform: "uppercase",
-                          marginBottom: 2,
-                        }}
-                      >
-                        Warning
-                      </Text>
-
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: "600",
-                          color: C.textSecondary,
-                          letterSpacing: -0.1,
-                        }}
-                      >
-                        Permanent Reset
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Backup */}
-                  <View
-                    style={{
-                      flex: 1,
-                      backgroundColor: C.cardInner,
-                      borderRadius: 13,
-                      paddingVertical: 10,
-                      paddingHorizontal: 12,
-                      borderWidth: 1,
-                      borderColor: C.border,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 7,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 99,
-                        backgroundColor: C.green,
-                      }}
-                    />
-
-                    <View>
-                      <Text
-                        style={{
-                          fontSize: 9,
-                          fontWeight: "700",
-                          color: C.textLabel,
-                          letterSpacing: 1.2,
-                          textTransform: "uppercase",
-                          marginBottom: 2,
-                        }}
-                      >
-                        Last Backup
-                      </Text>
-
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: "600",
-                          color: C.textSecondary,
-                          letterSpacing: -0.1,
-                        }}
-                      >
-                        2 Jam Lalu
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* ── FOOTER ─────────────────────────── */}
-                <View
-                  style={{
-                    marginTop: 14,
-                    paddingTop: 14,
-                    borderTopWidth: 1,
-                    borderTopColor: C.border,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: C.textMuted,
-                      letterSpacing: -0.1,
-                      flex: 1,
-                    }}
-                    numberOfLines={1}
-                  >
-                    Reset database akan menghapus seluruh data transaksi.
-                  </Text>
-
-                  <Pressable
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 3,
-                      backgroundColor: C.redSoft,
-                      borderRadius: 99,
-                      paddingHorizontal: 13,
-                      paddingVertical: 7,
-                      borderWidth: 1,
-                      borderColor: C.redBorder,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "700",
-                        color: C.red,
-                        letterSpacing: 0.1,
-                      }}
-                    >
-                      Reset DB
-                    </Text>
-
-                    <RotateCcw
-                      size={13}
-                      color={C.red}
-                      strokeWidth={2.5}
-                    />
-                  </Pressable>
-                </View>
-              </View>
-            </Pressable>
           </View>
         </ScrollView>
       </View>
@@ -564,19 +202,21 @@ const SettingCard = ({
   badge,
   switchable,
   defaultValue,
+  statusOverride,
 }: any) => {
   const [enabled, setEnabled] = useState(defaultValue);
+  const statusLabel = statusOverride ?? (enabled ? "Enabled" : "Disabled");
+  const statusOn = statusOverride ? true : enabled;
 
   return (
-    <Pressable
-      style={({ pressed }) => [
+    <View
+      style={[
         {
           backgroundColor: C.cardBg,
           borderRadius: 22,
           borderWidth: 1,
           borderColor: C.border,
           overflow: "hidden",
-          opacity: pressed ? 0.96 : 1,
         },
         cardShadowLg,
       ]}
@@ -647,7 +287,7 @@ const SettingCard = ({
           </View>
 
           {/* Right */}
-          {switchable ? (
+          {switchable && (
             <Switch
               value={enabled}
               onValueChange={setEnabled}
@@ -660,25 +300,6 @@ const SettingCard = ({
                 transform: [{ scaleX: 0.82 }, { scaleY: 0.82 }],
               }}
             />
-          ) : (
-            <Pressable
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 11,
-                backgroundColor: C.cardInner,
-                borderWidth: 1,
-                borderColor: C.border,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <ChevronRight
-                size={15}
-                color={C.textSecondary}
-                strokeWidth={2}
-              />
-            </Pressable>
           )}
         </View>
 
@@ -726,14 +347,14 @@ const SettingCard = ({
               flexDirection: "row",
               alignItems: "center",
               gap: 5,
-              backgroundColor: enabled
+              backgroundColor: statusOn
                 ? C.greenSoft
                 : C.redSoft,
               borderRadius: 99,
               paddingHorizontal: 10,
               paddingVertical: 5,
               borderWidth: 1,
-              borderColor: enabled
+              borderColor: statusOn
                 ? C.greenBorder
                 : C.redBorder,
             }}
@@ -743,7 +364,7 @@ const SettingCard = ({
                 width: 5,
                 height: 5,
                 borderRadius: 99,
-                backgroundColor: enabled
+                backgroundColor: statusOn
                   ? C.green
                   : C.red,
               }}
@@ -753,73 +374,17 @@ const SettingCard = ({
               style={{
                 fontSize: 10,
                 fontWeight: "700",
-                color: enabled
+                color: statusOn
                   ? C.green
                   : C.red,
                 letterSpacing: 0.5,
               }}
             >
-              {enabled ? "Enabled" : "Disabled"}
+              {statusLabel}
             </Text>
           </View>
         </View>
-
-        {/* ── FOOTER ─────────────────────────── */}
-        <View
-          style={{
-            marginTop: 14,
-            paddingTop: 14,
-            borderTopWidth: 1,
-            borderTopColor: C.border,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 12,
-              color: C.textMuted,
-              letterSpacing: -0.1,
-              flex: 1,
-            }}
-            numberOfLines={1}
-          >
-            System configuration · Active
-          </Text>
-
-          <Pressable
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 3,
-              backgroundColor: C.blueSoft,
-              borderRadius: 99,
-              paddingHorizontal: 13,
-              paddingVertical: 7,
-              borderWidth: 1,
-              borderColor: C.blueBorder,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: "700",
-                color: C.blue,
-                letterSpacing: 0.1,
-              }}
-            >
-              Detail
-            </Text>
-
-            <ChevronRight
-              size={13}
-              color={C.blue}
-              strokeWidth={2.5}
-            />
-          </Pressable>
-        </View>
       </View>
-    </Pressable>
+    </View>
   );
 };

@@ -8,17 +8,13 @@ import {
   StatusBar,
 } from "react-native";
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
-import { Button } from "@/src/shared/components/ui/Button";
 import {
   Search,
-  UserPlus,
   Shield,
   ShieldCheck,
   ShieldAlert,
-  MoreHorizontal,
   Mail,
   Store,
-  ChevronRight,
 } from "lucide-react-native";
 
 // ─── Design Tokens (same system) ─────────────────────────────────────────────
@@ -92,10 +88,10 @@ const USERS: User[] = [
   {
     id: 1,
     name: "Budi Santoso",
-    email: "budi@outlet.co.id",
+    email: "budi@possystem.app",
     role: "admin",
     status: "active",
-    outlet: "Sudirman",
+    outlet: "Depok",
     lastActive: "Baru saja",
     initials: "BS",
     avatarColor: C.blue,
@@ -103,10 +99,10 @@ const USERS: User[] = [
   {
     id: 2,
     name: "Rina Kusuma",
-    email: "rina@outlet.co.id",
+    email: "rina@possystem.app",
     role: "supervisor",
     status: "active",
-    outlet: "Kuningan",
+    outlet: "Margonda",
     lastActive: "10 menit lalu",
     initials: "RK",
     avatarColor: C.violet,
@@ -114,10 +110,10 @@ const USERS: User[] = [
   {
     id: 3,
     name: "Dani Pratama",
-    email: "dani@outlet.co.id",
+    email: "dani@possystem.app",
     role: "kasir",
     status: "active",
-    outlet: "Sudirman",
+    outlet: "Depok",
     lastActive: "32 menit lalu",
     initials: "DP",
     avatarColor: C.green,
@@ -125,10 +121,10 @@ const USERS: User[] = [
   {
     id: 4,
     name: "Siti Rahayu",
-    email: "siti@outlet.co.id",
+    email: "siti@possystem.app",
     role: "kasir",
     status: "inactive",
-    outlet: "Gatot Subroto",
+    outlet: "Sawangan",
     lastActive: "3 hari lalu",
     initials: "SR",
     avatarColor: C.amber,
@@ -191,75 +187,41 @@ export default function UserManagement() {
               paddingHorizontal: 20,
               paddingTop: 58,
               paddingBottom: 20,
-              flexDirection: "row",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
             }}
           >
-            <View style={{ flex: 1, marginRight: 16 }}>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "700",
-                  color: C.textMuted,
-                  letterSpacing: 2,
-                  textTransform: "uppercase",
-                  marginBottom: 6,
-                }}
-              >
-                Access Control
-              </Text>
-              <Text
-                style={{
-                  fontSize: 26,
-                  fontWeight: "800",
-                  color: C.textPrimary,
-                  letterSpacing: -0.6,
-                  lineHeight: 30,
-                }}
-              >
-                User Management
-              </Text>
-              <Text
-                style={{
-                  fontSize: 13,
-                  color: C.textMuted,
-                  marginTop: 6,
-                  letterSpacing: -0.1,
-                }}
-              >
-                Kelola akses dan akun seluruh staf.
-              </Text>
-            </View>
-
-            {/* Add User button */}
-            <Pressable
-              style={({ pressed }) => [
-                {
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 7,
-                  backgroundColor: C.blue,
-                  borderRadius: 14,
-                  paddingHorizontal: 14,
-                  paddingVertical: 12,
-                  opacity: pressed ? 0.88 : 1,
-                },
-                cardShadow,
-              ]}
+            <Text
+              style={{
+                fontSize: 10,
+                fontWeight: "700",
+                color: C.textMuted,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                marginBottom: 6,
+              }}
             >
-              <UserPlus size={16} color="#fff" strokeWidth={2.2} />
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontWeight: "700",
-                  color: "#fff",
-                  letterSpacing: 0.1,
-                }}
-              >
-                Add User
-              </Text>
-            </Pressable>
+              Access Control
+            </Text>
+            <Text
+              style={{
+                fontSize: 26,
+                fontWeight: "800",
+                color: C.textPrimary,
+                letterSpacing: -0.6,
+                lineHeight: 30,
+              }}
+            >
+              Direktori Staff
+            </Text>
+            <Text
+              style={{
+                fontSize: 13,
+                color: C.textMuted,
+                marginTop: 6,
+                letterSpacing: -0.1,
+              }}
+            >
+              Pantau akses dan aktivitas staf. Kelola akun lengkap di Admin Web Portal.
+            </Text>
           </View>
 
           {/* ── SUMMARY PILLS ───────────────────────────────────────────── */}
@@ -435,15 +397,14 @@ const UserCard = ({ user }: { user: User }) => {
   const isActive = user.status === "active";
 
   return (
-    <Pressable
-      style={({ pressed }) => [
+    <View
+      style={[
         {
           backgroundColor: C.cardBg,
           borderRadius: 22,
           borderWidth: 1,
           borderColor: C.border,
           overflow: "hidden",
-          opacity: pressed ? 0.96 : 1,
         },
         cardShadowLg,
       ]}
@@ -517,22 +478,6 @@ const UserCard = ({ user }: { user: User }) => {
               </Text>
             </View>
           </View>
-
-          {/* More options */}
-          <Pressable
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 11,
-              backgroundColor: C.cardInner,
-              borderWidth: 1,
-              borderColor: C.border,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MoreHorizontal size={15} color={C.textSecondary} strokeWidth={2} />
-          </Pressable>
         </View>
 
         {/* ── BADGES ROW ────────────────────────────────────────────── */}
@@ -710,9 +655,6 @@ const UserCard = ({ user }: { user: User }) => {
             paddingTop: 14,
             borderTopWidth: 1,
             borderTopColor: C.border,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
           }}
         >
           <Text
@@ -720,40 +662,13 @@ const UserCard = ({ user }: { user: User }) => {
               fontSize: 12,
               color: C.textMuted,
               letterSpacing: -0.1,
-              flex: 1,
             }}
             numberOfLines={1}
           >
             ID #{user.id.toString().padStart(4, "0")} · {user.email}
           </Text>
-
-          <Pressable
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 3,
-              backgroundColor: C.blueSoft,
-              borderRadius: 99,
-              paddingHorizontal: 13,
-              paddingVertical: 7,
-              borderWidth: 1,
-              borderColor: C.blueBorder,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: "700",
-                color: C.blue,
-                letterSpacing: 0.1,
-              }}
-            >
-              Detail
-            </Text>
-            <ChevronRight size={13} color={C.blue} strokeWidth={2.5} />
-          </Pressable>
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 };

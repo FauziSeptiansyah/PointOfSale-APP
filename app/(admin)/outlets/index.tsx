@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
   StatusBar,
 } from "react-native";
 
@@ -11,14 +10,10 @@ import { AppContainer } from "@/src/shared/components/layout/AppContainer";
 
 import {
   MapPin,
-  ChevronRight,
   Activity,
-  Wifi,
-  WifiOff,
   AlertTriangle,
   CheckCircle,
   XCircle,
-  MoreHorizontal,
 } from "lucide-react-native";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -95,31 +90,31 @@ interface Outlet {
 const OUTLETS: Outlet[] = [
   {
     id: 1,
-    name: "Outlet Sudirman",
+    name: "Outlet Depok",
     code: "OUT-8829-01",
     status: "online",
     lastSync: "2 menit lalu",
-    address: "Jl. Sudirman No. 12, Jakarta Pusat",
+    address: "Jl. Margonda Raya No. 12, Depok",
     transactions: 142,
     revenue: "Rp 4,2 jt",
   },
   {
     id: 2,
-    name: "Outlet Kuningan",
+    name: "Outlet Margonda",
     code: "OUT-8829-02",
     status: "warning",
     lastSync: "18 menit lalu",
-    address: "Jl. Kuningan Raya No. 5, Jakarta Selatan",
+    address: "Jl. Margonda Raya No. 88, Depok",
     transactions: 87,
     revenue: "Rp 2,1 jt",
   },
   {
     id: 3,
-    name: "Outlet Gatot Subroto",
+    name: "Outlet Sawangan",
     code: "OUT-8829-03",
     status: "offline",
     lastSync: "2 jam lalu",
-    address: "Jl. Gatot Subroto No. 88, Jakarta Selatan",
+    address: "Jl. Raya Sawangan No. 45, Depok",
     transactions: 0,
     revenue: "—",
   },
@@ -344,15 +339,14 @@ const OutletCard = ({ outlet }: { outlet: Outlet }) => {
   const isOffline = outlet.status === "offline";
 
   return (
-    <Pressable
-      style={({ pressed }) => [
+    <View
+      style={[
         {
           backgroundColor: C.cardBg,
           borderRadius: 22,
           borderWidth: 1,
           borderColor: C.border,
           overflow: "hidden",
-          opacity: pressed ? 0.96 : 1,
         },
         cardShadowLg,
       ]}
@@ -428,25 +422,6 @@ const OutletCard = ({ outlet }: { outlet: Outlet }) => {
             </View>
           </View>
 
-          {/* More */}
-          <Pressable
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 11,
-              backgroundColor: C.cardInner,
-              borderWidth: 1,
-              borderColor: C.border,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MoreHorizontal
-              size={15}
-              color={C.textSecondary}
-              strokeWidth={2}
-            />
-          </Pressable>
         </View>
 
         {/* ── BADGES ───────────────────────────────────────── */}
@@ -656,57 +631,20 @@ const OutletCard = ({ outlet }: { outlet: Outlet }) => {
             paddingTop: 14,
             borderTopWidth: 1,
             borderTopColor: C.border,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
           }}
         >
-          {/* Left */}
           <Text
             style={{
               fontSize: 12,
               color: C.textMuted,
               letterSpacing: -0.1,
-              flex: 1,
             }}
             numberOfLines={1}
           >
             {isOffline ? "Offline" : "Sync"} · {outlet.lastSync}
           </Text>
-
-          {/* Detail */}
-          <Pressable
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 3,
-              backgroundColor: C.blueSoft,
-              borderRadius: 99,
-              paddingHorizontal: 13,
-              paddingVertical: 7,
-              borderWidth: 1,
-              borderColor: C.blueBorder,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: "700",
-                color: C.blue,
-                letterSpacing: 0.1,
-              }}
-            >
-              Detail
-            </Text>
-
-            <ChevronRight
-              size={13}
-              color={C.blue}
-              strokeWidth={2.5}
-            />
-          </Pressable>
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 };

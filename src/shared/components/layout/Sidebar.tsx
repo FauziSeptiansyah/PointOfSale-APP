@@ -1,22 +1,76 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import { 
-  LayoutDashboard, ShoppingCart, Package, Users, 
-  Settings, LogOut, ChevronRight 
+import { View, Text, TouchableOpacity } from 'react-native';
+import {
+  LayoutDashboard, ShoppingCart, Package, Users,
+  Settings, LogOut, ChevronRight, Store, ScrollText, UserCircle,
+  BarChart2, FileText, Bell, ClipboardList, LayoutGrid, ScanLine, Repeat,
 } from 'lucide-react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { cn } from '@/src/shared/utils/cn';
+import { useAppDispatch, useAppSelector } from '@/src/lib/redux';
+import { logoutThunk } from '@/src/core/store/slices/auth.slice';
+import { LOGIN_ROUTE } from '@/src/core/config/routes';
+import type { Role } from '@/src/core/types/auth.types';
 
-const MENU_ITEMS = [
-  { label: 'Dashboard', icon: LayoutDashboard, path: '/(owner)/dashboard' },
-  { label: 'Inventory', icon: Package, path: '/(owner)/inventory' },
-  { label: 'Members', icon: Users, path: '/(owner)/members' },
-  { label: 'Settings', icon: Settings, path: '/(owner)/settings' },
-];
+const MENU_ITEMS_BY_ROLE: Record<Role, { label: string; icon: any; path: string }[]> = {
+  admin: [
+    { label: 'Dashboard', icon: LayoutDashboard, path: '/(admin)/dashboard' },
+    { label: 'Outlet', icon: Store, path: '/(admin)/outlets' },
+    { label: 'User', icon: Users, path: '/(admin)/users' },
+    { label: 'Logs', icon: ScrollText, path: '/(admin)/logs' },
+    { label: 'Setting', icon: Settings, path: '/(admin)/settings' },
+    { label: 'Profile', icon: UserCircle, path: '/(admin)/profile' },
+  ],
+  owner: [
+    { label: 'Dashboard', icon: LayoutDashboard, path: '/(owner)/dashboard' },
+    { label: 'Analitik', icon: BarChart2, path: '/(owner)/analytics' },
+    { label: 'Inventori', icon: Package, path: '/(owner)/inventory' },
+    { label: 'Member', icon: Users, path: '/(owner)/members' },
+    { label: 'Retensi', icon: Repeat, path: '/(owner)/retention' },
+    { label: 'Laporan', icon: FileText, path: '/(owner)/reports' },
+    { label: 'Outlet', icon: Store, path: '/(owner)/outlets' },
+    { label: 'Notifikasi', icon: Bell, path: '/(owner)/notifications' },
+  ],
+  cashier: [
+    { label: 'Dashboard', icon: LayoutDashboard, path: '/(cashier)/dashboard' },
+    { label: 'POS', icon: ShoppingCart, path: '/(cashier)/pos' },
+    { label: 'Orders', icon: ClipboardList, path: '/(cashier)/orders' },
+    { label: 'Tables', icon: LayoutGrid, path: '/(cashier)/tables' },
+    { label: 'Scanner', icon: ScanLine, path: '/(cashier)/scanner' },
+  ],
+};
 
-export const Sidebar = () => {
+const ROLE_LABEL: Record<Role, string> = {
+  admin: 'Administrator',
+  owner: 'Business Owner',
+  cashier: 'Kasir',
+};
+
+interface SidebarProps {
+  role: Role;
+}
+
+export const Sidebar = ({ role }: SidebarProps) => {
   const pathname = usePathname();
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+
+  const menuItems = MENU_ITEMS_BY_ROLE[role];
+
+  const handleLogout = async () => {
+    await dispatch(logoutThunk());
+    router.replace(LOGIN_ROUTE);
+  };
+
+  const initials = user?.name
+    ? user.name
+        .split(' ')
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+    : '?';
 
   return (
     <View className="w-72 h-full bg-white border-r border-gray-100 p-6 flex-col">
@@ -30,7 +84,7 @@ export const Sidebar = () => {
 
       {/* Navigation Menu */}
       <View className="flex-1 space-y-2">
-        {MENU_ITEMS.map((item) => {
+        {menuItems.map((item) => {
           const isActive = pathname.includes(item.path);
           const Icon = item.icon;
 
@@ -60,18 +114,23 @@ export const Sidebar = () => {
 
       {/* Profile & Logout Section */}
       <View className="pt-6 border-t border-gray-100">
-        <TouchableOpacity className="flex-row items-center p-2 mb-4 bg-gray-50 rounded-2xl">
+        <TouchableOpacity
+          className="flex-row items-center p-2 mb-4 bg-gray-50 rounded-2xl"
+          onPress={() => router.push(`/(${role})/profile` as any)}
+        >
           <View className="w-10 h-10 rounded-full bg-blue-100 items-center justify-center">
-            <Text className="text-blue-700 font-bold">JD</Text>
+            <Text className="text-blue-700 font-bold">{initials}</Text>
           </View>
           <View className="ml-3 flex-1">
-            <Text className="font-bold text-gray-900" numberOfLines={1}>John Doe</Text>
-            <Text className="text-xs text-gray-500">Manager</Text>
+            <Text className="font-bold text-gray-900" numberOfLines={1}>
+              {user?.name ?? 'Pengguna'}
+            </Text>
+            <Text className="text-xs text-gray-500">{ROLE_LABEL[role]}</Text>
           </View>
           <ChevronRight size={16} color="#9ca3af" />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row items-center p-4 rounded-2xl">
+        <TouchableOpacity className="flex-row items-center p-4 rounded-2xl" onPress={handleLogout}>
           <LogOut size={22} color="#ef4444" />
           <Text className="ml-4 font-semibold text-red-500">Keluar</Text>
         </TouchableOpacity>

@@ -3,9 +3,10 @@ import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { useRouter } from "expo-router";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
-  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -16,6 +17,10 @@ import {
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
 import { Input } from "@/src/shared/components/ui/Input";
+import { useAppDispatch } from "@/src/lib/redux";
+import { loginThunk } from "@/src/core/store/slices/auth.slice";
+import { loginSchema, type LoginFormValues } from "@/src/shared/schemas/auth.schema";
+import { ROLE_DASHBOARD_ROUTE } from "@/src/core/config/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DESIGN TOKENS
@@ -67,17 +72,33 @@ const cardShadowLg = {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const handleLogin = () => {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  const handleLogin = handleSubmit(async (values) => {
+    setFormError(null);
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const user = await dispatch(loginThunk(values)).unwrap();
+      router.replace(ROLE_DASHBOARD_ROUTE[user.role] as any);
+    } catch (err) {
+      setFormError(typeof err === "string" ? err : "Gagal masuk, coba lagi.");
+    } finally {
       setLoading(false);
-      router.replace("/(admin)/dashboard");
-    }, 1500);
-  };
+    }
+  });
 
   return (
     // ✅ useScroll handles scrolling, avoidKeyboard handles keyboard
@@ -275,25 +296,56 @@ export default function LoginScreen() {
             <View style={{ marginTop: 18 }}>
               {/* Email */}
               <View style={{ marginBottom: 16 }}>
-                <Input
-                  label="Email Bisnis"
-                  placeholder="nama@outlet.com"
-                  leftIcon={Mail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
+                <Controller
+                  control={control}
+                  name="email"
+                  render={({ field }) => (
+                    <Input
+                      label="Email Bisnis"
+                      placeholder="nama@outlet.com"
+                      leftIcon={Mail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={field.value}
+                      onChangeText={field.onChange}
+                      error={errors.email?.message}
+                    />
+                  )}
                 />
               </View>
 
               {/* Password */}
               <View>
-                <Input
-                  label="Kata Sandi"
-                  placeholder="••••••••"
-                  leftIcon={Lock}
-                  secureTextEntry={!showPassword}
-                  rightIcon={showPassword ? EyeOff : Eye}
-                  onRightIconPress={() => setShowPassword(!showPassword)}
+                <Controller
+                  control={control}
+                  name="password"
+                  render={({ field }) => (
+                    <Input
+                      label="Kata Sandi"
+                      placeholder="••••••••"
+                      leftIcon={Lock}
+                      secureTextEntry={!showPassword}
+                      rightIcon={showPassword ? EyeOff : Eye}
+                      onRightIconPress={() => setShowPassword(!showPassword)}
+                      value={field.value}
+                      onChangeText={field.onChange}
+                      error={errors.password?.message}
+                    />
+                  )}
                 />
+
+                {formError && (
+                  <Text
+                    style={{
+                      marginTop: 10,
+                      fontSize: 12,
+                      fontWeight: "600",
+                      color: "#DC2626",
+                    }}
+                  >
+                    {formError}
+                  </Text>
+                )}
 
                 <Pressable
                   onPress={() => router.push("/(auth)/forgot-password")}

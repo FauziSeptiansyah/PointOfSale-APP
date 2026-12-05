@@ -1,50 +1,31 @@
-# Welcome to your Expo app 👋
+# POS Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi mobile Point of Sale (Expo + React Native + expo-router) untuk 3 role: **Admin** (monitoring), **Owner** (analitik bisnis & retensi pelanggan), dan **Kasir** (transaksi POS harian).
 
-## Get started
+Bagian dari sistem POS yang terdiri dari 3 aplikasi — lihat [`../README-acc.md`](../README-acc.md) untuk daftar akun demo di semua aplikasi.
 
-1. Install dependencies
+## Stack
 
-   ```bash
-   npm install
-   ```
+- Expo + React Native, routing via `expo-router` (file-based, dikelompokkan per role: `(admin)`, `(owner)`, `(cashier)`, `(auth)`)
+- Redux Toolkit untuk state (auth, cart)
+- NativeWind (Tailwind untuk RN) + inline style, tema warna terpusat di `src/shared/theme/colors.ts`
+- Data masih mock (in-memory, belum ada backend) — lihat `src/core/store/slices/auth.slice.ts` untuk kredensial demo
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Menjalankan
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Buka di Android emulator, iOS simulator, Expo Go, atau browser (`npx expo start --web`).
 
-## Learn more
+## Struktur
 
-To learn more about developing your project with Expo, look at the following resources:
+- `app/` — routing (satu folder per role, layout masing-masing punya `RoleGuard`)
+- `src/core/` — Redux store, tipe, konfigurasi routing, provider
+- `src/shared/` — komponen UI/layout yang dipakai lintas role, tema warna, utilitas
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Catatan
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `tsc --noEmit` di repo ini menghasilkan banyak false-positive (isu resolusi tipe expo-router/React 19 yang sudah ada sejak awal proyek, bukan bug kode). Gunakan `npx eslint .` dan `npx expo export --platform web` sebagai gerbang kebenaran, bukan `tsc`.

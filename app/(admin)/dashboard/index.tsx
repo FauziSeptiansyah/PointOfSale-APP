@@ -6,6 +6,7 @@ import {
   Pressable,
   StatusBar,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
 import { AreaChart } from "@/src/shared/components/charts/AreaChart";
@@ -16,7 +17,6 @@ import {
   ShieldAlert,
   TrendingUp,
   Activity,
-  Bell,
   Settings,
   ChevronRight,
   AlertTriangle,
@@ -136,6 +136,8 @@ const cardShadowLg = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AdminDashboard() {
+  const router = useRouter();
+
   return (
     <AppContainer>
       <StatusBar barStyle="dark-content" backgroundColor={C.pageBg} />
@@ -212,57 +214,10 @@ export default function AdminDashboard() {
                   gap: 10,
                 }}
               >
-                {/* Bell */}
-
-                <Pressable
-                  style={({ pressed }) => [
-                    {
-                      width: 44,
-                      height: 44,
-
-                      borderRadius: 14,
-
-                      backgroundColor: C.cardBg,
-
-                      borderWidth: 1,
-                      borderColor: C.border,
-
-                      alignItems: "center",
-                      justifyContent: "center",
-
-                      opacity: pressed ? 0.9 : 1,
-                    },
-                    cardShadow,
-                  ]}
-                >
-                  <Bell
-                    size={18}
-                    color={C.textSecondary}
-                    strokeWidth={2}
-                  />
-
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: 10,
-                      right: 10,
-
-                      width: 7,
-                      height: 7,
-
-                      borderRadius: 99,
-
-                      backgroundColor: C.red,
-
-                      borderWidth: 1.5,
-                      borderColor: "#FFFFFF",
-                    }}
-                  />
-                </Pressable>
-
                 {/* Settings */}
 
                 <Pressable
+                  onPress={() => router.push("/(admin)/settings")}
                   style={({ pressed }) => [
                     {
                       width: 44,
@@ -612,6 +567,7 @@ export default function AdminDashboard() {
               {/* Footer */}
 
               <Pressable
+                onPress={() => router.push("/(admin)/logs")}
                 style={({ pressed }) => [
                   {
                     flexDirection: "row",

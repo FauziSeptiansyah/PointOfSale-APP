@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import { cn } from '@/src/shared/utils/cn';
 
 interface AppHeaderProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   showBack?: boolean;
   rightElement?: React.ReactNode;
@@ -33,7 +33,7 @@ export const AppHeader = ({
           </TouchableOpacity>
         )}
         <View>
-          <Text className="text-xl font-bold text-gray-900 tracking-tight">{title}</Text>
+          {title && <Text className="text-xl font-bold text-gray-900 tracking-tight">{title}</Text>}
           {subtitle && <Text className="text-xs text-gray-500 font-medium">{subtitle}</Text>}
         </View>
       </View>

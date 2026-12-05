@@ -1,20 +1,24 @@
 import React from "react";
 import {
+  Alert,
   ScrollView,
   View,
   Text,
   Pressable,
   StatusBar,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useAppDispatch } from "@/src/lib/redux";
+import { logoutThunk } from "@/src/core/store/slices/auth.slice";
+import { LOGIN_ROUTE } from "@/src/core/config/routes";
 
 import {
   Clock,
   Wallet,
   ShoppingCart,
   UserCheck,
-  ChevronRight,
   CreditCard,
   TrendingUp,
   LogOut,
@@ -124,6 +128,27 @@ const QUICK_ACTIONS = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function CashierDashboard() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+
+  const handleEndShift = () => {
+    Alert.alert(
+      "Akhiri Shift Sekarang?",
+      "Kamu akan keluar dari akun kasir. Pastikan kas sudah direkap sebelum melanjutkan.",
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Akhiri Shift",
+          style: "destructive",
+          onPress: async () => {
+            await dispatch(logoutThunk());
+            router.replace(LOGIN_ROUTE);
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <AppContainer>
       <StatusBar barStyle="dark-content" backgroundColor={C.pageBg} />
@@ -466,6 +491,7 @@ export default function CashierDashboard() {
 
           <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
             <Pressable
+              onPress={handleEndShift}
               style={({ pressed }) => [
                 {
                   backgroundColor: C.redSoft,
@@ -718,15 +744,14 @@ const ActionItem = ({
   const Icon = item.icon;
 
   return (
-    <Pressable
-      style={({ pressed }) => ({
+    <View
+      style={{
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 16,
         borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: C.border,
-        opacity: pressed ? 0.85 : 1,
-      })}
+      }}
     >
       {/* Left icon */}
       <View
@@ -770,22 +795,6 @@ const ActionItem = ({
           {item.desc}
         </Text>
       </View>
-
-      {/* Chevron */}
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 11,
-          backgroundColor: C.cardInner,
-          borderWidth: 1,
-          borderColor: C.border,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <ChevronRight size={14} color={C.textMuted} strokeWidth={2.5} />
-      </View>
-    </Pressable>
+    </View>
   );
 };

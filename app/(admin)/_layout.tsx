@@ -2,29 +2,22 @@ import { Tabs } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
 import { AppHeader } from "@/src/shared/components/layout/AppHeader";
 import { Sidebar } from "@/src/shared/components/layout/Sidebar";
+import { RoleGuard } from "@/src/core/navigations/guards/RoleGuard";
+import { colors as C } from "@/src/shared/theme/colors";
 import {
   LayoutDashboard,
   Users,
-  ShieldCheck,
   Store,
-  Settings,
-  ScrollText,
   UserCircle,
+  MoreHorizontal,
 } from "lucide-react-native";
-
-// ─── Design Tokens (same system) ─────────────────────────────────────────────
-const C = {
-  pageBg: "#FFFFFF",
-  border: "rgba(0,0,0,0.07)",
-  textMuted: "#ADADAD",
-  blue: "#2F6FD1",
-};
 
 export default function AdminLayout() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 
   return (
+    <RoleGuard allowedRoles={["admin"]}>
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: "#F8F8F8" }}>
       {/* Sidebar — tablet/desktop only */}
       {isDesktop && <Sidebar role="admin" />}
@@ -94,47 +87,6 @@ export default function AdminLayout() {
             }}
           />
 
-          {/* ── Role — mobile hidden, desktop sidebar ── */}
-          <Tabs.Screen
-            name="roles/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Role",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={ShieldCheck} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Logs — mobile hidden, desktop sidebar ── */}
-          <Tabs.Screen
-            name="logs/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Logs",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={ScrollText} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Setting ── */}
-          <Tabs.Screen
-            name="settings/index"
-            options={{
-              title: "Setting",
-              tabBarIcon: ({ color, focused }) => (
-                <TabIcon icon={Settings} color={color} focused={focused} />
-              ),
-            }}
-          />
-
           {/* ── Profile ── */}
           <Tabs.Screen
             name="profile/index"
@@ -145,9 +97,25 @@ export default function AdminLayout() {
               ),
             }}
           />
+
+          {/* ── More — Logs & Setting hidup di sini di mobile ── */}
+          <Tabs.Screen
+            name="more/index"
+            options={{
+              title: "Lainnya",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon icon={MoreHorizontal} color={color} focused={focused} />
+              ),
+            }}
+          />
+
+          {/* ── Diakses via tab More (dan Sidebar di tablet/desktop) ── */}
+          <Tabs.Screen name="logs/index" options={{ href: null }} />
+          <Tabs.Screen name="settings/index" options={{ href: null }} />
         </Tabs>
       </View>
     </View>
+    </RoleGuard>
   );
 }
 
@@ -167,7 +135,7 @@ const TabIcon = ({
       width: focused ? 44 : 28,
       height: 28,
       borderRadius: 99,
-      backgroundColor: focused ? "#EAF1FB" : "transparent",
+      backgroundColor: focused ? C.blueSoft : "transparent",
       alignItems: "center",
       justifyContent: "center",
     }}

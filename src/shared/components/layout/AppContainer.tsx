@@ -5,6 +5,7 @@ import {
   ScrollView,
   StatusBar,
   View,
+  useWindowDimensions,
 } from "react-native";
 // ✅ Recommended
 import { cn } from "@/src/shared/utils/cn";
@@ -18,6 +19,9 @@ const C = {
   pageBg: "#FFFFFF",
 };
 
+const LARGE_SCREEN_BREAKPOINT = 768;
+const LARGE_SCREEN_MAX_WIDTH = 640;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // APP CONTAINER
 // ─────────────────────────────────────────────────────────────────────────────
@@ -30,6 +34,8 @@ interface AppContainerProps {
   backgroundColor?: string;
   contentContainerClassName?: string;
   scrollPaddingBottom?: number;
+  /** Batasi lebar konten & tengahkan di layar tablet/desktop (>=768px). Default true. */
+  centerOnLargeScreens?: boolean;
 }
 
 export const AppContainer = ({
@@ -40,7 +46,19 @@ export const AppContainer = ({
   backgroundColor = C.pageBg,
   contentContainerClassName,
   scrollPaddingBottom,
+  centerOnLargeScreens = true,
 }: AppContainerProps) => {
+  const { width } = useWindowDimensions();
+  const isLargeScreen = centerOnLargeScreens && width >= LARGE_SCREEN_BREAKPOINT;
+
+  const content = isLargeScreen ? (
+    <View style={{ flex: 1, width: "100%", maxWidth: LARGE_SCREEN_MAX_WIDTH, alignSelf: "center" }}>
+      {children}
+    </View>
+  ) : (
+    children
+  );
+
   // ───────────────── INNER CONTENT ─────────────────
 
   const innerContent = useScroll ? (
@@ -58,12 +76,12 @@ export const AppContainer = ({
         className={cn("", contentContainerClassName)}
         style={{ backgroundColor }}
       >
-        {children}
+        {content}
       </View>
     </ScrollView>
   ) : (
     <View className={cn("flex-1", className)} style={{ backgroundColor }}>
-      {children}
+      {content}
     </View>
   );
 

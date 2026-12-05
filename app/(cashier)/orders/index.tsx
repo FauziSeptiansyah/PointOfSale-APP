@@ -6,17 +6,21 @@ import {
   Pressable,
   StatusBar,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useAppDispatch, useAppSelector } from "@/src/lib/redux";
+import { resumeHeldOrder } from "@/src/core/store/slices/cart.slice";
 
 import {
   ClipboardList,
   Clock,
-  ChevronRight,
   UtensilsCrossed,
   CheckCircle2,
   Timer,
   AlertCircle,
+  PauseCircle,
+  PlayCircle,
 } from "lucide-react-native";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -181,6 +185,9 @@ const STATUS_CONFIG: Record<
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function OrdersScreen() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const held = useAppSelector((state) => state.cart.held);
   const [activeFilter, setActiveFilter] = useState<OrderStatus | "semua">("semua");
 
   const filtered =
@@ -191,6 +198,15 @@ export default function OrdersScreen() {
   const activeCount = ORDERS.filter(
     (o) => o.status === "memasak" || o.status === "antri"
   ).length;
+
+  // Nomor antrian real berdasarkan urutan order dengan status "antri"
+  const queueNumbers = new Map<string, number>();
+  ORDERS.filter((o) => o.status === "antri").forEach((o, i) => queueNumbers.set(o.id, i + 1));
+
+  const handleResume = (heldId: string) => {
+    dispatch(resumeHeldOrder(heldId));
+    router.push("/(cashier)/checkout");
+  };
 
   return (
     <AppContainer>
@@ -288,6 +304,76 @@ export default function OrdersScreen() {
               )}
             </View>
           </View>
+
+          {/* ───────────────── TRANSAKSI DITAHAN (HOLD/RESUME) ───────────────── */}
+
+          {held.length > 0 && (
+            <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
+              <Text
+                style={{
+                  fontSize: 10,
+                  fontWeight: "700",
+                  color: C.textLabel,
+                  letterSpacing: 1.8,
+                  textTransform: "uppercase",
+                  marginBottom: 10,
+                  marginLeft: 4,
+                }}
+              >
+                Transaksi Ditahan
+              </Text>
+              <View style={{ gap: 10 }}>
+                {held.map((h) => {
+                  const total = h.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+                  const qty = h.items.reduce((sum, i) => sum + i.qty, 0);
+                  return (
+                    <View
+                      key={h.id}
+                      style={[
+                        {
+                          flexDirection: "row",
+                          alignItems: "center",
+                          backgroundColor: C.violetSoft,
+                          borderRadius: 16,
+                          borderWidth: 1,
+                          borderColor: C.violetBorder,
+                          padding: 14,
+                        },
+                        cardShadow,
+                      ]}
+                    >
+                      <PauseCircle size={20} color={C.violet} strokeWidth={2.2} />
+                      <View style={{ flex: 1, marginLeft: 12 }}>
+                        <Text style={{ fontSize: 13, fontWeight: "700", color: C.textPrimary }}>
+                          {h.label}
+                        </Text>
+                        <Text style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
+                          {qty} item · Rp {total.toLocaleString("id-ID")}
+                        </Text>
+                      </View>
+                      <Pressable
+                        onPress={() => handleResume(h.id)}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 6,
+                          backgroundColor: C.violet,
+                          borderRadius: 12,
+                          paddingHorizontal: 12,
+                          paddingVertical: 8,
+                        }}
+                      >
+                        <PlayCircle size={13} color="#FFFFFF" />
+                        <Text style={{ fontSize: 11, fontWeight: "700", color: "#FFFFFF" }}>
+                          Lanjutkan
+                        </Text>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {/* ───────────────── SUMMARY STATS ───────────────── */}
 
@@ -424,6 +510,7 @@ export default function OrdersScreen() {
                       key={order.id}
                       order={order}
                       isLast={index === filtered.length - 1}
+                      queueNumber={queueNumbers.get(order.id)}
                     />
                   ))
                 )}
@@ -511,23 +598,24 @@ const SummaryCard = ({
 const OrderItem = ({
   order,
   isLast,
+  queueNumber,
 }: {
   order: (typeof ORDERS)[0];
   isLast: boolean;
+  queueNumber?: number;
 }) => {
   const cfg = STATUS_CONFIG[order.status];
   const StatusIcon = cfg.icon;
 
   return (
-    <Pressable
-      style={({ pressed }) => ({
+    <View
+      style={{
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 16,
         borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: C.border,
-        opacity: pressed ? 0.85 : 1,
-      })}
+      }}
     >
       {/* Status icon box */}
       <View
@@ -656,25 +744,10 @@ const OrderItem = ({
               letterSpacing: 0.3,
             }}
           >
-            {cfg.label}
+            {order.status === "antri" && queueNumber ? `Antrian #${queueNumber}` : cfg.label}
           </Text>
         </View>
-
-        <View
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: 9,
-            backgroundColor: C.cardInner,
-            borderWidth: 1,
-            borderColor: C.border,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <ChevronRight size={13} color={C.textMuted} strokeWidth={2.5} />
-        </View>
       </View>
-    </Pressable>
+    </View>
   );
 };

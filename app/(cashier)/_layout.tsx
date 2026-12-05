@@ -2,29 +2,22 @@ import { Tabs } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
 import { AppHeader } from "@/src/shared/components/layout/AppHeader";
 import { Sidebar } from "@/src/shared/components/layout/Sidebar";
+import { RoleGuard } from "@/src/core/navigations/guards/RoleGuard";
+import { colors as C } from "@/src/shared/theme/colors";
 import {
   LayoutDashboard,
   ShoppingCart,
   ClipboardList,
   LayoutGrid,
-  ScanLine,
-  UserCircle,
+  MoreHorizontal,
 } from "lucide-react-native";
-
-// ─── Design Tokens (same system) ─────────────────────────────────────────────
-const C = {
-  pageBg: "#FFFFFF",
-  border: "rgba(0,0,0,0.07)",
-  textMuted: "#ADADAD",
-  blue: "#2F6FD1",
-  blueSoft: "#EAF1FB",
-};
 
 export default function CashierLayout() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 
   return (
+    <RoleGuard allowedRoles={["cashier"]}>
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: "#F8F8F8" }}>
       {/* Sidebar — tablet/desktop only */}
       {isDesktop && <Sidebar role="cashier" />}
@@ -93,49 +86,41 @@ export default function CashierLayout() {
             }}
           />
 
-          {/* ── Tables — mobile hidden on small, shown on tablet+ ── */}
+          {/* ── Tables ── */}
           <Tabs.Screen
             name="tables/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Tables",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={LayoutGrid} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Scanner — mobile hidden, accessible via POS screen ── */}
-          <Tabs.Screen
-            name="scanner/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Scanner",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={ScanLine} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Profile ── */}
-          <Tabs.Screen
-            name="profile/index"
             options={{
-              title: "Profile",
+              title: "Tables",
               tabBarIcon: ({ color, focused }) => (
-                <TabIcon icon={UserCircle} color={color} focused={focused} />
+                <TabIcon icon={LayoutGrid} color={color} focused={focused} />
               ),
             }}
           />
+
+          {/* ── More — Scanner & Profile hidup di sini di mobile ── */}
+          <Tabs.Screen
+            name="more/index"
+            options={{
+              title: "Lainnya",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon icon={MoreHorizontal} color={color} focused={focused} />
+              ),
+            }}
+          />
+
+          {/* ── Scanner — diakses via tombol scan di POS atau tab More ── */}
+          <Tabs.Screen name="scanner/index" options={{ href: null }} />
+
+          {/* ── Profile — diakses via tab More ── */}
+          <Tabs.Screen name="profile/index" options={{ href: null }} />
+
+          {/* ── Checkout & Receipt — diakses via floating cart di POS ── */}
+          <Tabs.Screen name="checkout/index" options={{ href: null }} />
+          <Tabs.Screen name="receipt/index" options={{ href: null }} />
         </Tabs>
       </View>
     </View>
+    </RoleGuard>
   );
 }
 

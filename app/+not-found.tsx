@@ -1,7 +1,6 @@
 import { Link, Stack } from 'expo-router';
 import { View, Text } from 'react-native';
 import { ErrorState } from '@/src/shared/components/feedbacks/ErrorState';
-import { SearchX } from 'lucide-react-native';
 
 export default function NotFoundScreen() {
   return (

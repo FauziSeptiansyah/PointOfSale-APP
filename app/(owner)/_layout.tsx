@@ -2,31 +2,22 @@ import { Tabs } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
 import { AppHeader } from "@/src/shared/components/layout/AppHeader";
 import { Sidebar } from "@/src/shared/components/layout/Sidebar";
+import { RoleGuard } from "@/src/core/navigations/guards/RoleGuard";
+import { colors as C } from "@/src/shared/theme/colors";
 import {
   LayoutDashboard,
   BarChart2,
-  Package,
   Users,
-  FileText,
-  Store,
   Bell,
-  UserCircle,
+  MoreHorizontal,
 } from "lucide-react-native";
-
-// ─── Design Tokens (same system) ─────────────────────────────────────────────
-const C = {
-  pageBg: "#FFFFFF",
-  border: "rgba(0,0,0,0.07)",
-  textMuted: "#ADADAD",
-  blue: "#2F6FD1",
-  blueSoft: "#EAF1FB",
-};
 
 export default function OwnerLayout() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 
   return (
+    <RoleGuard allowedRoles={["owner"]}>
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: "#F8F8F8" }}>
       {/* Sidebar — tablet/desktop only */}
       {isDesktop && <Sidebar role="owner" />}
@@ -84,17 +75,6 @@ export default function OwnerLayout() {
             }}
           />
 
-          {/* ── Inventory ── */}
-          <Tabs.Screen
-            name="inventory/index"
-            options={{
-              title: "Inventori",
-              tabBarIcon: ({ color, focused }) => (
-                <TabIcon icon={Package} color={color} focused={focused} />
-              ),
-            }}
-          />
-
           {/* ── Members ── */}
           <Tabs.Screen
             name="members/index"
@@ -106,64 +86,38 @@ export default function OwnerLayout() {
             }}
           />
 
-          {/* ── Reports — mobile hidden, desktop sidebar ── */}
-          <Tabs.Screen
-            name="reports/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Laporan",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={FileText} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Outlets — mobile hidden, desktop sidebar ── */}
-          <Tabs.Screen
-            name="outlets/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Outlet",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={Store} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Notifications — mobile hidden, desktop sidebar ── */}
+          {/* ── Notifications ── */}
           <Tabs.Screen
             name="notifications/index"
-            options={
-              isDesktop
-                ? {
-                    title: "Notifikasi",
-                    tabBarIcon: ({ color, focused }) => (
-                      <TabIcon icon={Bell} color={color} focused={focused} />
-                    ),
-                  }
-                : { href: null }
-            }
-          />
-
-          {/* ── Profile ── */}
-          <Tabs.Screen
-            name="profile/index"
             options={{
-              title: "Profil",
+              title: "Notifikasi",
               tabBarIcon: ({ color, focused }) => (
-                <TabIcon icon={UserCircle} color={color} focused={focused} />
+                <TabIcon icon={Bell} color={color} focused={focused} />
               ),
             }}
           />
+
+          {/* ── More — Inventori, Laporan, Outlet, Profil hidup di sini di mobile ── */}
+          <Tabs.Screen
+            name="more/index"
+            options={{
+              title: "Lainnya",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon icon={MoreHorizontal} color={color} focused={focused} />
+              ),
+            }}
+          />
+
+          {/* ── Diakses via tab More (dan Sidebar di tablet/desktop) ── */}
+          <Tabs.Screen name="inventory/index" options={{ href: null }} />
+          <Tabs.Screen name="reports/index" options={{ href: null }} />
+          <Tabs.Screen name="outlets/index" options={{ href: null }} />
+          <Tabs.Screen name="retention/index" options={{ href: null }} />
+          <Tabs.Screen name="profile/index" options={{ href: null }} />
         </Tabs>
       </View>
     </View>
+    </RoleGuard>
   );
 }
 

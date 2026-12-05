@@ -1,14 +1,17 @@
 import { Redirect } from 'expo-router';
 
-export default function AppEntry() {
-  // Manual ganti di sini buat testing doang
-  const isLoggedIn = false; 
+import { useAppSelector } from '@/src/lib/redux';
+import { Loader } from '@/src/shared/components/ui/Loader';
+import { LOGIN_ROUTE, ROLE_DASHBOARD_ROUTE } from '@/src/core/config/routes';
 
-  if (!isLoggedIn) {
-    // Kalau false, dia bakal lempar ke Login
-    return <Redirect href="/(auth)/login" />;
+export default function AppEntry() {
+  const { user, isAuthenticated, loading } = useAppSelector((state) => state.auth);
+
+  if (loading) return <Loader />;
+
+  if (!isAuthenticated || !user) {
+    return <Redirect href={LOGIN_ROUTE} />;
   }
 
-  // Kalau nanti lu ganti ke true, dia bakal lempar ke dashboard
-  return <Redirect href="/(cashier)/dashboard" />;
+  return <Redirect href={ROLE_DASHBOARD_ROUTE[user.role] as any} />;
 }

@@ -4,10 +4,11 @@ import {
   Text,
   Pressable,
   StatusBar,
-  Animated,
   TextInput,
 } from "react-native";
-import { AppContainer } from "@/src/shared/components/layout/AppContainer";
+import { useRouter } from "expo-router";
+import { useAppDispatch, useAppSelector } from "@/src/lib/redux";
+import { addItem } from "@/src/core/store/slices/cart.slice";
 import {
   X,
   Zap,
@@ -16,7 +17,6 @@ import {
   ScanLine,
   Search,
   ShoppingBag,
-  AlertCircle,
   CheckCircle,
 } from "lucide-react-native";
 
@@ -60,6 +60,7 @@ const C = {
 
 // ─── Mock last scanned ──────────────────────────────────────────────────────
 interface ScannedItem {
+  productId: number;
   name: string;
   sku: string;
   price: number;
@@ -67,6 +68,7 @@ interface ScannedItem {
 }
 
 const MOCK_RESULT: ScannedItem = {
+  productId: 1,
   name: "Caramel Macchiato",
   sku: "SKU-CM-001",
   price: 35000,
@@ -75,6 +77,12 @@ const MOCK_RESULT: ScannedItem = {
 
 // ─── Main Screen ────────────────────────────────────────────────────────────
 export default function ScannerScreen() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const cartCount = useAppSelector((state) =>
+    state.cart.items.reduce((sum, item) => sum + item.qty, 0)
+  );
+
   const [torch, setTorch] = useState(false);
   const [scanned, setScanned] = useState(false);
   const [manualMode, setManualMode] = useState(false);
@@ -85,6 +93,13 @@ export default function ScannerScreen() {
     setScanned(false);
     setManualCode("");
     setManualMode(false);
+  };
+
+  const handleAddToCart = () => {
+    dispatch(
+      addItem({ productId: MOCK_RESULT.productId, name: MOCK_RESULT.name, price: MOCK_RESULT.price })
+    );
+    router.back();
   };
 
   return (
@@ -104,6 +119,7 @@ export default function ScannerScreen() {
       >
         {/* Back */}
         <Pressable
+          onPress={() => router.back()}
           style={({ pressed }) => ({
             width: 42,
             height: 42,
@@ -147,6 +163,7 @@ export default function ScannerScreen() {
 
         {/* Cart badge */}
         <Pressable
+          onPress={() => router.push("/(cashier)/checkout")}
           style={{
             width: 42,
             height: 42,
@@ -159,20 +176,21 @@ export default function ScannerScreen() {
           }}
         >
           <ShoppingBag size={18} color={C.blue} strokeWidth={2.2} />
-          {/* Badge */}
-          <View
-            style={{
-              position: "absolute",
-              top: 7,
-              right: 7,
-              width: 8,
-              height: 8,
-              borderRadius: 99,
-              backgroundColor: C.blue,
-              borderWidth: 1.5,
-              borderColor: C.pageBg,
-            }}
-          />
+          {cartCount > 0 && (
+            <View
+              style={{
+                position: "absolute",
+                top: 7,
+                right: 7,
+                width: 8,
+                height: 8,
+                borderRadius: 99,
+                backgroundColor: C.blue,
+                borderWidth: 1.5,
+                borderColor: C.pageBg,
+              }}
+            />
+          )}
         </Pressable>
       </View>
 
@@ -449,6 +467,7 @@ export default function ScannerScreen() {
                 </Pressable>
 
                 <Pressable
+                  onPress={handleAddToCart}
                   style={({ pressed }) => ({
                     flex: 2,
                     paddingVertical: 14,
@@ -576,6 +595,7 @@ export default function ScannerScreen() {
 
           {/* Close / cancel */}
           <Pressable
+            onPress={() => router.back()}
             style={({ pressed }) => ({
               width: 64,
               height: 64,

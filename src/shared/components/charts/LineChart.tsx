@@ -10,28 +10,36 @@ interface ChartData {
 
 interface LineChartProps {
   data: ChartData[];
+  /** Seri kedua opsional — dipakai untuk overlay actual vs prediction (garis putus-putus) */
+  data2?: ChartData[];
   title?: string;
   className?: string;
+  width?: number;
 }
 
-export const LineChart = ({ data, title, className }: LineChartProps) => {
+export const LineChart = ({ data, data2, title, className, width }: LineChartProps) => {
   return (
     <View className={cn("bg-white p-6 rounded-[32px] shadow-sm border border-gray-50", className)}>
       {title && <Text className="text-gray-900 font-bold text-lg mb-6">{title}</Text>}
-      
+
       <RNLineChart
         data={data}
+        data2={data2}
         height={180}
-        width={Dimensions.get('window').width - 120}
+        width={width ?? Dimensions.get('window').width - 120}
         initialSpacing={10}
         color="#2563eb"
         thickness={3}
+        color2={data2 ? "#D97706" : undefined}
+        thickness2={2}
+        dashWidth2={6}
+        dashGap2={4}
         hideRules
         hideYAxisText
         yAxisThickness={0}
         xAxisThickness={0}
         curved // Membuat garis melengkung elegan
-        areaChart // Memberikan efek shading di bawah garis
+        areaChart={!data2} // Shading hanya untuk single-series
         startFillColor="rgba(37, 99, 235, 0.2)"
         endFillColor="rgba(37, 99, 235, 0.01)"
         pointerConfig={{
